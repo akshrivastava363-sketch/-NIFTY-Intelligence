@@ -3,6 +3,9 @@ import json
 import joblib
 import numpy as np
 import pandas as pd
+from sklearn.metrics import mean_absolute_error
+from sklearn.ensemble import RandomForestRegressor,ExtraTreesRegressor,HistGradientBoostingRegressor
+from sklearn.linear_model import Ridge
 from sklearn.base import clone
 from sklearn.calibration import CalibratedClassifierCV
 from sklearn.ensemble import RandomForestClassifier,ExtraTreesClassifier,HistGradientBoostingClassifier
@@ -47,6 +50,19 @@ def walk_forward(X,y,close,base):
         results[name]=pd.DataFrame(rows)
     return results
 
+def regression_candidates(seed):
+    return {
+      "ridge":Pipeline([("impute",SimpleImputer(strategy="median")),("scale",StandardScaler()),("model",Ridge(alpha=10.0))]),
+      "random_forest_regressor":Pipeline([("impute",SimpleImputer(strategy="median")),
+        ("model",RandomForestRegressor(n_estimators=300,max_depth=5,min_samples_leaf=8,
+          max_features="sqrt",random_state=seed,n_jobs=-1))]),
+      "extra_trees_regressor":Pipeline([("impute",SimpleImputer(strategy="median")),
+        ("model",ExtraTreesRegressor(n_estimators=300,max_depth=6,min_samples_leaf=8,
+          max_features="sqrt",random_state=seed,n_jobs=-1))]),
+      "hist_gradient_boosting_regressor":Pipeline([("impute",SimpleImputer(strategy="median")),
+        ("model",HistGradientBoostingRegressor(max_iter=140,learning_rate=.04,max_leaf_nodes=7,
+          l2_regularization=2.0,random_state=seed))])}
+
 def train_and_save(X,y,close,base,cfg):
     minimum=int(cfg["model"]["min_train_rows"])
     if len(X)<minimum: raise RuntimeError(f"Need {minimum} rows; only {len(X)} available")
@@ -73,15 +89,36 @@ def train_and_save(X,y,close,base,cfg):
     for r in chosen.itertuples():
         expected=(float(r.p_up)-float(r.p_down))*.0035
         errors.append(abs(float(r.actual_close)-float(r.base_close)*(1+expected)))
-    interval=float(np.quantile(errors,float(cfg["model"]["prediction_interval"])))
+    # A separate regression model estimates the daily close-to-close return.
+    # It is selected on chronological out-of-fold MAE, never on in-sample fit.
+    return_target=(close/base-1.0).astype(float)
+    reg_scores={}; reg_oof={}
+    for reg_name,reg_est in regression_candidates(cfg["model"]["random_state"]).items():
+        preds=[]; actuals=[]
+        for train_i,test_i in TimeSeriesSplit(n_splits=6).split(X):
+            if len(train_i)<300: continue
+            reg=clone(reg_est).fit(X.iloc[train_i],return_target.iloc[train_i])
+            preds.extend(reg.predict(X.iloc[test_i]).tolist())
+            actuals.extend(return_target.iloc[test_i].tolist())
+        if preds:
+            mae=float(mean_absolute_error(actuals,preds))
+            reg_scores[reg_name]=mae
+            reg_oof[reg_name]={"predictions":preds,"actuals":actuals}
+    if not reg_scores: raise RuntimeError("No return-regression model produced OOF predictions")
+    reg_winner=min(reg_scores,key=reg_scores.get)
+    regressor=clone(regression_candidates(cfg["model"]["random_state"])[reg_winner]).fit(X,return_target)
+    residuals=np.abs(np.asarray(reg_oof[reg_winner]["actuals"])-np.asarray(reg_oof[reg_winner]["predictions"]))
+    interval_return=float(np.quantile(residuals,float(cfg["model"]["prediction_interval"])))
     folder=Path(cfg["storage"]["artifact_dir"]); folder.mkdir(parents=True,exist_ok=True)
     artifact={"model":calibrated,"model_name":winner,"features":list(X.columns),
-      "threshold":cutoff["threshold"],"interval_error":interval,
+      "threshold":cutoff["threshold"],"regressor":regressor,"regression_model":reg_winner,"interval_return":interval_return,
       "trained_through":str(X.index.max().date()),"flat_band_pct":cfg["model"]["flat_band_pct"]}
     joblib.dump(artifact,folder/"nifty_model.joblib")
     report={"selected_model":winner,"models":reports,"abstention":cutoff,
+      "regression":{"selected_model":reg_winner,"walk_forward_mae_return":reg_scores[reg_winner],
+        "walk_forward_mae_points_approx":reg_scores[reg_winner]*float(base.iloc[-1])},
       "price_interval":{"coverage_target":cfg["model"]["prediction_interval"],
-        "absolute_error_quantile_points":interval,"method":"out-of-fold empirical absolute errors"},
+        "absolute_return_error_quantile":interval_return,"method":"out-of-fold empirical absolute return errors"},
       "training":{"rows":len(X),"start":str(X.index.min().date()),"end":str(X.index.max().date()),
         "class_counts":y.value_counts().to_dict()},
       "limitations":["Yahoo Finance is not a guaranteed point-in-time feed.",
