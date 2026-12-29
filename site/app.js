@@ -1,69 +1,38 @@
-const $ = (id) => document.getElementById(id);
-const fmt = (value, digits = 2) => Number.isFinite(Number(value))
-  ? Number(value).toLocaleString("en-IN", {minimumFractionDigits: digits, maximumFractionDigits: digits})
-  : "—";
-const pct = (value) => Number.isFinite(Number(value)) ? (Number(value) * 100).toFixed(1) + "%" : "—";
-const set = (id, value) => { const el = $(id); if (el) el.textContent = value ?? "—"; };
-async function readJson(path) {
-  const response = await fetch(path + "?v=" + Date.now(), {cache:"no-store"});
-  if (!response.ok) throw new Error("No published data");
-  return response.json();
+const $=id=>document.getElementById(id);
+let allAssets=[];
+const money=(v,c)=>Number.isFinite(Number(v))?new Intl.NumberFormat("en-IN",{style:"currency",currency:c||"USD",maximumFractionDigits:2}).format(Number(v)):"—";
+const percent=v=>Number.isFinite(Number(v))?(Number(v)*100).toFixed(1)+"%":"—";
+function addOptions(id,values){const el=$(id);[...new Set(values.filter(Boolean))].sort().forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;el.append(o);});}
+function cell(text,cls=""){const td=document.createElement("td");td.textContent=text??"—";if(cls)td.className=cls;return td;}
+function render(){
+ const q=$("search").value.trim().toLowerCase(),market=$("market-filter").value,type=$("type-filter").value,sector=$("sector-filter").value,signal=$("signal-filter").value;
+ const rows=allAssets.filter(a=>(!q||[a.name,a.symbol,a.market,a.exchange,a.sector].join(" ").toLowerCase().includes(q))&&(!market||a.market===market)&&(!type||a.category===type)&&(!sector||a.sector===sector)&&(!signal||(signal==="UNAVAILABLE"?a.status!=="ready":a.status==="ready"&&a.decision===signal)));
+ $("result-count").textContent=rows.length+" instruments";
+ const body=$("assets");body.replaceChildren();
+ if(!rows.length){const tr=document.createElement("tr");const td=cell("No instruments match these filters.","empty");td.colSpan=7;tr.append(td);body.append(tr);return;}
+ rows.forEach(a=>{const tr=document.createElement("tr");const name=document.createElement("td");name.className="instrument";const strong=document.createElement("strong");strong.textContent=a.name;const small=document.createElement("small");small.textContent=a.symbol+" · "+a.exchange;name.append(strong,small);tr.append(name);
+ tr.append(cell(a.market+" · "+a.sector));
+ tr.append(cell(a.status==="ready"?money(a.reference_close,a.currency):"Unavailable","mono"));
+ const signalCell=cell(a.status==="ready"?a.decision:"UNAVAILABLE","signal "+(a.status==="ready"?a.decision.toLowerCase():"unavailable"));tr.append(signalCell);
+ tr.append(cell(a.status==="ready"?percent(a.confidence):"—","mono"));
+ tr.append(cell(a.status==="ready"?money(a.range_low,a.currency)+" – "+money(a.range_high,a.currency):"—","mono"));
+ tr.append(cell(a.status==="ready"?percent(a.validation?.balanced_accuracy):"—","mono"));
+ tr.title=a.status==="ready"?"Last completed bar: "+a.last_close_date+" | "+a.forecast_horizon:"Data feed unavailable: "+(a.error||"Unknown reason");
+ body.append(tr);
+ });
 }
-function renderForecast(f) {
-  set("system-status", "FORECAST READY");
-  $("system-status").className = "status-pill ready";
-  set("updated-at", f.generated_at ? new Date(f.generated_at).toLocaleString("en-IN", {timeZone:"Asia/Kolkata"}) : "—");
-  const decision = f.decision || "ABSTAIN";
-  set("decision", decision);
-  set("decision-symbol", decision === "UP" ? "↑" : decision === "DOWN" ? "↓" : "–");
-  set("decision-reason", (f.reason || "Model output").replaceAll("_", " "));
-  $("decision-orb").className = "decision-orb " + decision.toLowerCase();
-  set("confidence", pct(f.confidence));
-  set("threshold", pct(f.required_confidence));
-  $("confidence-meter").style.width = Math.max(0, Math.min(100, Number(f.confidence) * 100)) + "%";
-  const probs = f.probabilities || {};
-  [["down","DOWN"],["flat","FLAT"],["up","UP"]].forEach(([key,label]) => {
-    set("prob-" + key, pct(probs[label]));
-    $("bar-" + key).style.width = Math.max(0,Math.min(100,Number(probs[label]) * 100)) + "%";
-  });
-  set("predicted-close", fmt(f.predicted_close_median));
-  set("range-low", fmt(f.prediction_interval?.lower));
-  set("range-high", fmt(f.prediction_interval?.upper));
-  set("reference-close", fmt(f.reference_nifty_close));
-  set("interval-level", "Empirical interval level: " + pct(f.prediction_interval?.level));
-  set("forecast-date", f.forecast_date);
-  set("latest-bar", f.source_data?.latest_nifty_bar);
-  set("classifier", f.model?.classifier);
-  set("regressor", f.model?.regressor);
-  set("trained-through", f.model?.trained_through);
-  if (f.disclaimer) set("disclaimer", f.disclaimer);
+async function load(){
+ $("refresh").disabled=true;
+ try{
+ const r=await fetch("/data/markets.json?v="+Date.now(),{cache:"no-store"});if(!r.ok)throw Error("not published");const data=await r.json();allAssets=data.assets||[];
+ $("updated").textContent=data.generated_at?new Date(data.generated_at).toLocaleString():"—";
+ $("total").textContent=data.coverage?.configured??allAssets.length;$("ready").textContent=data.coverage?.ready??0;$("missing").textContent=data.coverage?.unavailable??0;
+ $("markets-count").textContent=new Set(allAssets.map(a=>a.market)).size;
+ $("coverage").textContent="Last generated snapshot · UTC";
+ $("method").textContent=data.method||$("method").textContent;
+ addOptions("market-filter",allAssets.map(a=>a.market));addOptions("sector-filter",allAssets.map(a=>a.sector));render();
+ }catch(e){$("coverage").textContent="Awaiting first multi-market run";$("assets").innerHTML='<tr><td colspan="7" class="empty">No published multi-market forecast yet. The dashboard will populate after GitHub Actions completes its first successful run.</td></tr>';}
+ finally{$("refresh").disabled=false;}
 }
-function renderEvaluation(e) {
-  const selected = e.selected_model;
-  const modelMetrics = e.models?.[selected]?.metrics || {};
-  const abstention = e.abstention || {};
-  const maePoints = e.regression?.walk_forward_mae_points_approx;
-  set("metric-balanced", pct(modelMetrics.balanced_accuracy));
-  set("metric-selective", pct(abstention.selective_accuracy));
-  set("metric-coverage", pct(abstention.coverage));
-  set("metric-mae", Number.isFinite(Number(maePoints)) ? fmt(maePoints) + " pts" : "—");
-  set("validation-note", selected ? "Selected classifier: " + selected.replaceAll("_", " ") + ". Historical out-of-fold results only; not a forecast of future accuracy." : "Historical out-of-fold results only. They do not predict future accuracy.");
-}
-async function loadDashboard() {
-  $("refresh").disabled = true;
-  try {
-    const forecast = await readJson("/data/latest.json");
-    renderForecast(forecast);
-    try { renderEvaluation(await readJson("/data/evaluation.json")); } catch {}
-  } catch {
-    set("system-status", "AWAITING FIRST RUN");
-    $("system-status").className = "status-pill pending";
-    set("decision", "No forecast yet");
-    set("decision-reason", "The model has not yet completed a live market-data run. The dashboard will update after the first successful scheduled workflow.");
-    set("updated-at", "No published forecast");
-  } finally {
-    $("refresh").disabled = false;
-  }
-}
-$("refresh").addEventListener("click", loadDashboard);
-loadDashboard();
+["search","market-filter","type-filter","sector-filter","signal-filter"].forEach(id=>$(id).addEventListener(id==="search"?"input":"change",render));
+$("refresh").addEventListener("click",load);load();
