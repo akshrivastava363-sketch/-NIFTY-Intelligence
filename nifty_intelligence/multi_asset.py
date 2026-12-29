@@ -15,6 +15,7 @@ from .universe import ASSETS
 LOG = logging.getLogger(__name__)
 MIN_ROWS = 500
 FLAT_BAND = 0.0015
+HISTORY_SCHEMA_VERSION = 1
 FEATURES = ["ret_1","ret_2","ret_5","ret_10","ret_20","vol_5","vol_20",
             "range_pct","gap_pct","close_location","volume_change","weekday","month"]
 
@@ -221,7 +222,7 @@ def run_universe(output_path="site/data/markets.json",history_path="site/data/pr
           "calibration":result["calibration"],"outcome":None
         })
     records.sort(key=lambda r:(r["forecast_date"],r["symbol"]))
-    history={"schema_version":1,"updated_at":now,"method":
+    history={"schema_version":HISTORY_SCHEMA_VERSION,"updated_at":now,"method":
       "Each forecast is stored against its reference-close date and evaluated against the first later completed daily bar. Refit uses available historical OHLC data each run; return-bias recalibration uses completed prior forecast residuals only.",
       "summary":history_summary(records),"records":records}
     hp=Path(history_path); hp.parent.mkdir(parents=True,exist_ok=True)
