@@ -2,8 +2,8 @@ name: NIFTY pre-market forecast
 on:
   workflow_dispatch:
   schedule:
-    # 08:50 IST = 03:20 UTC. Scheduled workflows can be delayed by GitHub.
-    - cron: "20 3 * * 1-5"
+    # 08:50 IST cutoff; workflow starts at 08:30 IST (03:00 UTC). Scheduled workflows can be delayed by GitHub.
+    - cron: "0 3 * * 1-5"
 permissions:
   contents: read
 jobs:
