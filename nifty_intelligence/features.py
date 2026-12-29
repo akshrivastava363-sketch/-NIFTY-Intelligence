@@ -24,7 +24,7 @@ def feature_frame(frames, index):
     X["nifty_close_location"]=((close-low)/(high-low).replace(0,np.nan)).shift(1)
     X["nifty_volatility_5"]=ret.rolling(5).std().shift(1)
     X["nifty_volatility_20"]=ret.rolling(20).std().shift(1)
-    X["nifty_volume_change"]=volume.pct_change().shift(1)
+    X["nifty_volume_change"]=volume.pct_change().shift(1).replace([np.inf,-np.inf],np.nan).fillna(0.0)
     vix=series(frames,"india_vix")
     X["vix_level"]=vix.reindex(n.index).ffill().shift(1)
     X["vix_change_1"]=vix.pct_change().reindex(n.index).ffill().shift(1)
