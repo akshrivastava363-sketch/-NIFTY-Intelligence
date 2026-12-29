@@ -7,18 +7,22 @@ from .data import collect_to_disk,load_cached
 from .features import build_dataset
 from .modeling import train_and_save
 from .forecasting import create_forecast
-from .storage import load_prediction,append_outcome\nfrom .multi_asset import run_universe
+from .storage import load_prediction,append_outcome
+from .multi_asset import run_universe
 
 def main():
-    parser=argparse.ArgumentParser(prog="nifty-intelligence")
+    parser=argparse.ArgumentParser(prog="market-intelligence")
     sub=parser.add_subparsers(dest="command",required=True)
     c=sub.add_parser("collect"); c.add_argument("--start")
     sub.add_parser("train")
     p=sub.add_parser("predict"); p.add_argument("--force",action="store_true")
-    e=sub.add_parser("evaluate"); e.add_argument("--date",required=True)\n    sub.add_parser("markets")
+    e=sub.add_parser("evaluate"); e.add_argument("--date",required=True)
+    sub.add_parser("markets")
     args=parser.parse_args(); logging.basicConfig(level=logging.INFO)
     cfg=load_config()
-    if args.command=="markets":\n        print(json.dumps(run_universe(),indent=2))\n    elif args.command=="collect":
+    if args.command=="markets":
+        print(json.dumps(run_universe(),indent=2))
+    elif args.command=="collect":
         print(json.dumps(collect_to_disk(cfg,args.start),indent=2))
     elif args.command=="train":
         frames=load_cached(cfg); X,y,close,base=build_dataset(frames,cfg["model"]["flat_band_pct"])
