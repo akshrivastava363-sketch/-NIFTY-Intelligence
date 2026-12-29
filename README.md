@@ -34,3 +34,13 @@ GitHub Actions runs weekdays at 03:00 UTC (08:30 IST; forecast cutoff 08:50) and
 - evaluate --date YYYY-MM-DD
 
 Forecasts are saved to predictions/. Evaluation is separate and requires a completed daily close. No trading or order placement is implemented.
+
+## Netlify dashboard
+The responsive dashboard is published from the `site/` directory. Netlify build configuration is in `netlify.toml`. Connect this public GitHub repository to the Netlify project `nifty-intelligence-zs8l` with:
+- Production branch: `main`
+- Build command: `echo "Publishing NIFTY Intelligence dashboard"`
+- Publish directory: `site`
+
+After a successful daily forecast, GitHub Actions writes the latest forecast to `site/data/latest.json` and the out-of-fold training report to `site/data/evaluation.json`, then pushes the update. That push triggers the Netlify production deploy when Git continuous deployment is connected. The first dashboard visit will show an awaiting-data state until the first complete live run publishes these files.
+
+The Netlify site is a static dashboard; Python model training and forecasting remain in GitHub Actions. Netlify does not execute the Python model. No broker integration, order placement, or trading is enabled.
