@@ -50,7 +50,7 @@ This project is for general market understanding and education. It is not invest
 
 The global-learning work is being developed on the separate branch `global-learning-foundation`; it is not yet part of the production website. The first milestone adds:
 
-- An anonymous forecast contribution form and Netlify function endpoint.
+- An anonymous forecast contribution form and Cloudflare Worker API endpoint.
 - A PostgreSQL schema for supported instruments, contributions, independently recorded outcomes, model versions, audit events and short-lived abuse throttles.
 - Strict contribution validation; submissions contain no name, email, account ID, free text or brokerage credentials.
 - Receipt-based withdrawal from future learning use.
