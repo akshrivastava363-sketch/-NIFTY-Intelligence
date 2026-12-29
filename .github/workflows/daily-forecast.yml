@@ -22,7 +22,13 @@ jobs:
       - name: Train NIFTY benchmark model
         run: python -m nifty_intelligence.cli train
       - name: Generate NIFTY pre-market forecast
-        run: python -m nifty_intelligence.cli predict
+        # Scheduled runs respect the pre-market cutoff; manual runs may be started later.
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            python -m nifty_intelligence.cli predict --force
+          else
+            python -m nifty_intelligence.cli predict
+          fi
       - name: Generate India and global stock and index forecasts
         run: python -m nifty_intelligence.cli markets
       - name: Publish dashboard data
