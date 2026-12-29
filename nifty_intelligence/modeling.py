@@ -38,7 +38,13 @@ def walk_forward(X,y,close,base):
         rows=[]
         for train_i,test_i in TimeSeriesSplit(n_splits=6).split(X):
             if len(train_i)<300: continue
-            model=clone(est).fit(X.iloc[train_i],y.iloc[train_i])
+            try:
+                model=CalibratedClassifierCV(estimator=clone(est),method="sigmoid",
+                    cv=TimeSeriesSplit(n_splits=3))
+            except TypeError:
+                model=CalibratedClassifierCV(base_estimator=clone(est),method="sigmoid",
+                    cv=TimeSeriesSplit(n_splits=3))
+            model.fit(X.iloc[train_i],y.iloc[train_i])
             raw=model.predict_proba(X.iloc[test_i]); cls=list(model.classes_)
             p=np.zeros((len(test_i),3))
             for j,c in enumerate(CLASSES):
