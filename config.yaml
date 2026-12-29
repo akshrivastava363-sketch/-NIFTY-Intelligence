@@ -1,0 +1,24 @@
+data:
+  start_date: "2015-01-01"
+  timezone: "Asia/Kolkata"
+  cutoff: "08:50"
+  max_age_days: 4
+  symbols:
+    nifty: "^NSEI"
+    india_vix: "^INDIAVIX"
+    sp500: "^GSPC"
+    nasdaq: "^IXIC"
+    dow: "^DJI"
+    crude: "CL=F"
+    usdinr: "INR=X"
+model:
+  flat_band_pct: 0.001
+  min_train_rows: 500
+  min_coverage: 0.25
+  confidence_floor: 0.40
+  prediction_interval: 0.80
+  random_state: 42
+storage:
+  data_dir: "data"
+  artifact_dir: "artifacts"
+  prediction_dir: "predictions"
