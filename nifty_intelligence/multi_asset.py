@@ -181,12 +181,20 @@ def history_summary(records):
 def run_universe(output_path="site/data/markets.json",history_path="site/data/prediction_history.json"):
     history=load_history(history_path)
     records=history["records"]
-    results=[]; frames_by_symbol={}
+    frames_by_symbol={}
     for asset in ASSETS:
         try:
-            LOG.info("Processing %s",asset["symbol"])
-            frame=fetch_asset(asset)
-            frames_by_symbol[asset["symbol"]]=frame
+            LOG.info("Downloading history for %s",asset["symbol"])
+            frames_by_symbol[asset["symbol"]]=fetch_asset(asset)
+        except Exception as exc:
+            LOG.warning("%s unavailable: %s",asset["symbol"],exc)
+    # Score matured forecasts before computing the new forecast's residual calibration.
+    evaluate_pending(records,frames_by_symbol)
+    results=[]
+    for asset in ASSETS:
+        try:
+            frame=frames_by_symbol.get(asset["symbol"])
+            if frame is None: raise RuntimeError("No daily history returned")
             cal=calibration_for(records,asset["symbol"])
             result=forecast_asset(asset,frame,cal)
         except Exception as exc:
@@ -194,7 +202,6 @@ def run_universe(output_path="site/data/markets.json",history_path="site/data/pr
             result={**asset,"status":"unavailable","error":str(exc)[:240],
                     "data_source":"Yahoo Finance via yfinance"}
         results.append(result)
-    evaluate_pending(records,frames_by_symbol)
     now=datetime.now(timezone.utc).isoformat()
     # One immutable forecast per instrument per reference-close date.
     known={(r.get("symbol"),r.get("forecast_date")) for r in records}
