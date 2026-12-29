@@ -1,0 +1,39 @@
+name: Cloudflare staging deployment
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - cloudflare-migration
+    paths:
+      - "site/**"
+      - "worker/**"
+      - "wrangler.jsonc"
+      - "package.json"
+      - ".github/workflows/cloudflare-deploy.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-staging
+  cancel-in-progress: true
+
+jobs:
+  deploy-staging:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install Worker dependencies
+        run: npm install --no-save
+      - name: Check Worker and dashboard JavaScript
+        run: node --check worker/index.js && node --check site/app.js
+      - name: Deploy staging Worker and static assets
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
