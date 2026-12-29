@@ -21,6 +21,8 @@ jobs:
           python-version: "3.11"
           cache: pip
       - run: pip install -r requirements.txt
+      - name: Test forecasting and prediction-history logic
+        run: pytest -q
       - name: Download NIFTY benchmark history
         run: python -m nifty_intelligence.cli collect
       - name: Train NIFTY benchmark model
