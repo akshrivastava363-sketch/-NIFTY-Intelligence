@@ -9,7 +9,7 @@ permissions:
 jobs:
   forecast:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -23,7 +23,7 @@ jobs:
         run: python -m nifty_intelligence.cli train
       - name: Generate pre-market forecast
         run: python -m nifty_intelligence.cli predict
-      - name: Publish latest dashboard data
+      - name: Generate India and global stock and index forecasts\n        run: python -m nifty_intelligence.cli markets\n      - name: Publish latest dashboard data
         shell: bash
         run: |
           set -euo pipefail
@@ -31,7 +31,7 @@ jobs:
           latest_forecast="$(find predictions -maxdepth 1 -type f -name '*.json' ! -name 'outcomes.csv' | sort | tail -n 1)"
           test -n "$latest_forecast"
           cp "$latest_forecast" site/data/latest.json
-          cp artifacts/evaluation.json site/data/evaluation.json
+          cp artifacts/evaluation.json site/data/evaluation.json\n          test -s site/data/markets.json
           python -m json.tool site/data/latest.json >/dev/null
           python -m json.tool site/data/evaluation.json >/dev/null
           git config user.name "github-actions[bot]"
