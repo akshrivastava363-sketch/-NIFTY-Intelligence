@@ -5,8 +5,8 @@ This project uses a dedicated Neon PostgreSQL project, isolated from production 
 ## Architecture and migrations
 
 - Apply migrations in order: `migrations/001_global_learning.sql`, then `migrations/002_experience_feedback.sql`.
-- Netlify Functions use pooled Neon connections via `DATABASE_URL`.
-- `CONTRIBUTION_RATE_SECRET` is a separate random secret (at least 32 random bytes) used for short-lived keyed abuse throttling.
+- Cloudflare Workers use Neon through a Hyperdrive binding named `HYPERDRIVE`.
+- `CONTRIBUTION_RATE_SECRET` is a separate Cloudflare Worker secret (at least 32 random bytes) used for short-lived keyed abuse throttling.
 - GitHub Actions uses `GLOBAL_LEARNING_DATABASE_URL` for instrument sync, retention, outcome verification and aggregate reporting.
 - Do not put credentials, connection strings, API keys or passwords in Git, browser JavaScript, issue comments or PR descriptions.
 
@@ -15,7 +15,7 @@ This project uses a dedicated Neon PostgreSQL project, isolated from production 
 1. Create a dedicated Neon project and database. Enable pooled connections and TLS.
 2. Create a migration-owner role and a least-privilege application/maintenance role. Do not use the owner role in runtime services.
 3. Apply both SQL migrations in order using the migration-owner role.
-4. Add `DATABASE_URL` and `CONTRIBUTION_RATE_SECRET` to Netlify deploy-preview context only.
+4. Create a Cloudflare Hyperdrive configuration for Neon and bind it as `HYPERDRIVE` to the staging Worker. Add `CONTRIBUTION_RATE_SECRET` as a Worker secret on the staging Worker.
 5. Add `GLOBAL_LEARNING_DATABASE_URL` as a GitHub Actions repository secret, scoped to the dedicated staging database.
 6. Run preview-only integration tests: contribution insert/validation/withdrawal, experience insert/withdrawal, rate limits, retention, instrument sync, and outcome verification. Do not use production credentials for tests.
 
