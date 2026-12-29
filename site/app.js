@@ -39,12 +39,15 @@ function renderForecast(f) {
   if (f.disclaimer) set("disclaimer", f.disclaimer);
 }
 function renderEvaluation(e) {
-  const metrics = e.metrics || e;
-  set("metric-balanced", pct(metrics.balanced_accuracy));
-  set("metric-selective", pct(e.selective?.selective_accuracy ?? e.abstention?.selective_accuracy));
-  set("metric-coverage", pct(e.selective?.coverage ?? e.abstention?.coverage));
-  set("metric-mae", Number.isFinite(Number(metrics.regression_mae)) ? fmt(metrics.regression_mae) + " pts" : "—");
-  set("validation-note", "Historical out-of-fold results only. They do not predict future accuracy.");
+  const selected = e.selected_model;
+  const modelMetrics = e.models?.[selected]?.metrics || {};
+  const abstention = e.abstention || {};
+  const maePoints = e.regression?.walk_forward_mae_points_approx;
+  set("metric-balanced", pct(modelMetrics.balanced_accuracy));
+  set("metric-selective", pct(abstention.selective_accuracy));
+  set("metric-coverage", pct(abstention.coverage));
+  set("metric-mae", Number.isFinite(Number(maePoints)) ? fmt(maePoints) + " pts" : "—");
+  set("validation-note", selected ? "Selected classifier: " + selected.replaceAll("_", " ") + ". Historical out-of-fold results only; not a forecast of future accuracy." : "Historical out-of-fold results only. They do not predict future accuracy.");
 }
 async function loadDashboard() {
   $("refresh").disabled = true;
