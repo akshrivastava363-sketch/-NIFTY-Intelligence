@@ -1,0 +1,35 @@
+name: NIFTY pre-market forecast
+on:
+  workflow_dispatch:
+  schedule:
+    # 08:50 IST = 03:20 UTC. Scheduled workflows can be delayed by GitHub.
+    - cron: "20 3 * * 1-5"
+permissions:
+  contents: read
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Download market history
+        run: python -m nifty_intelligence.cli collect
+      - name: Train and validate
+        run: python -m nifty_intelligence.cli train
+      - name: Generate pre-market forecast
+        run: python -m nifty_intelligence.cli predict
+      - name: Upload forecast and evaluation
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nifty-intelligence-forecast
+          path: |
+            predictions/
+            artifacts/evaluation.json
+          if-no-files-found: warn
+          retention-days: 30
