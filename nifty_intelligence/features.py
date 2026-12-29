@@ -32,9 +32,9 @@ def feature_frame(frames, index):
     for key,col in [("sp500","sp500_ret"),("nasdaq","nasdaq_ret"),("dow","dow_ret"),
                     ("crude","crude_ret"),("usdinr","usdinr_ret")]:
         r=series(frames,key).pct_change()
-        X[col]=r.reindex(n.index-pd.Timedelta(days=1)).to_numpy()
+        X[col]=r.reindex(n.index-pd.Timedelta(days=1),method="ffill").to_numpy()
     X["weekday"]=X.index.dayofweek; X["month"]=X.index.month
-    return X.reindex(columns=FEATURES)
+    return X.reindex(index=index,columns=FEATURES)
 
 def build_dataset(frames,flat_band_pct):
     n=frames["nifty"].sort_index()
