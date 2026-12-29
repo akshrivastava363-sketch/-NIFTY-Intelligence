@@ -112,7 +112,7 @@ $("withdraw-submit").addEventListener("click",async()=>{
  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(receipt)){status.textContent="Enter the UUID receipt shown after a successful contribution.";return;}
  if(!confirm("Delete this contribution so it cannot be used in future learning? Previously released aggregate models cannot always be untrained."))return;
  button.disabled=true;status.textContent="Processing withdrawal…";
- try{const response=await fetch("/.netlify/functions/withdraw",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({contribution_id:receipt})});const result=await response.json();if(!response.ok)throw new Error(result.error||"Withdrawal failed.");status.textContent=result.message;$("withdraw-receipt").value="";}
+ try{const response=await fetch("/api/withdraw",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({contribution_id:receipt})});const result=await response.json();if(!response.ok)throw new Error(result.error||"Withdrawal failed.");status.textContent=result.message;$("withdraw-receipt").value="";}
  catch(error){status.textContent=error.message;}
  finally{button.disabled=false;}
 });
@@ -127,7 +127,7 @@ $("contribution-form").addEventListener("submit",async event=>{
  if(down+flat+up!==100){status.textContent="DOWN, FLAT and UP probabilities must total exactly 100%.";return;}
  const payload={symbol:asset.symbol,market:asset.market,currency:asset.currency,forecast_date:$("contribution-date").value,horizon:"next_session",reference_close:number("contribution-reference"),predicted_close:number("contribution-predicted"),range_low:number("contribution-low"),range_high:number("contribution-high"),probabilities:{DOWN:down/100,FLAT:flat/100,UP:up/100},consent:$("contribution-consent").checked};
  button.disabled=true;status.textContent="Submitting securely…";
- try{const response=await fetch("/.netlify/functions/contribute",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});const result=await response.json();if(!response.ok)throw new Error(result.error||"Submission failed.");status.textContent=result.message+" Receipt: "+result.contribution_id; $("contribution-form").reset();$("contribution-date").value=new Date().toISOString().slice(0,10);}
+ try{const response=await fetch("/api/contribute",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});const result=await response.json();if(!response.ok)throw new Error(result.error||"Submission failed.");status.textContent=result.message+" Receipt: "+result.contribution_id; $("contribution-form").reset();$("contribution-date").value=new Date().toISOString().slice(0,10);}
  catch(error){status.textContent=error.message+" The service may not yet be configured or deployed.";}
  finally{button.disabled=false;}
 });
@@ -146,7 +146,7 @@ $("experience-form")?.addEventListener("submit",async event=>{
  const payload={symbol:$("experience-instrument").value,forecast_date:$("experience-date").value,usefulness:Number($("experience-usefulness").value),followed_forecast:$("experience-followed").value==="true",execution_quality:$("experience-execution").value,self_reported_result:$("experience-result").value,slippage_band:$("experience-slippage").value,consent:$("experience-consent").checked};
  if(!payload.symbol){status.textContent="Choose a supported instrument.";return;}
  button.disabled=true;status.textContent="Submitting anonymous feedback…";
- try{const response=await fetch("/.netlify/functions/experience",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});const result=await response.json();if(!response.ok)throw new Error(result.error||"Feedback submission failed.");status.textContent=result.message+" Receipt: "+result.receipt;$("experience-form").reset();$("experience-date").value=new Date().toISOString().slice(0,10);}
+ try{const response=await fetch("/api/experience",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});const result=await response.json();if(!response.ok)throw new Error(result.error||"Feedback submission failed.");status.textContent=result.message+" Receipt: "+result.receipt;$("experience-form").reset();$("experience-date").value=new Date().toISOString().slice(0,10);}
  catch(error){status.textContent=error.message+" The service may not yet be configured.";}
  finally{button.disabled=false;}
 });
@@ -155,7 +155,7 @@ $("experience-withdraw")?.addEventListener("click",async()=>{
  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(receipt)){status.textContent="Enter the feedback receipt UUID.";return;}
  if(!confirm("Delete this feedback from future aggregate use?"))return;
  button.disabled=true;status.textContent="Processing withdrawal…";
- try{const response=await fetch("/.netlify/functions/withdraw-experience",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({receipt})});const result=await response.json();if(!response.ok)throw new Error(result.error||"Withdrawal failed.");status.textContent=result.message;$("experience-receipt").value="";}
+ try{const response=await fetch("/api/withdraw-experience",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({receipt})});const result=await response.json();if(!response.ok)throw new Error(result.error||"Withdrawal failed.");status.textContent=result.message;$("experience-receipt").value="";}
  catch(error){status.textContent=error.message;}
  finally{button.disabled=false;}
 });
