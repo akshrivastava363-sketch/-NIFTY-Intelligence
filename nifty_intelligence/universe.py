@@ -1,4 +1,7 @@
-"""Free-data starter universe. Yahoo Finance symbols; expand only after validating availability."""
+"""Free-data starter universe. Yahoo Finance symbols; expand only after validating availability.
+
+Ticker changes trigger a fresh market-data workflow automatically.
+"""
 ASSETS = [
 # India: broad, sector and thematic indices
 {"symbol":"^NSEI","name":"NIFTY 50","market":"India","exchange":"NSE","category":"Index","sector":"Broad market","currency":"INR"},
