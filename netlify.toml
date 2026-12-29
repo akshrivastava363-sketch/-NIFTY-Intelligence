@@ -2,10 +2,7 @@
 
 [build]
   publish = "site"
-  command = "python -c \"from pathlib import Path; Path('site/data').mkdir(parents=True, exist_ok=True)\""
-
-[build.environment]
-  PYTHON_VERSION = "3.11"
+  command = "echo \"Publishing NIFTY Intelligence dashboard\""
 
 [[headers]]
   for = "/*"
