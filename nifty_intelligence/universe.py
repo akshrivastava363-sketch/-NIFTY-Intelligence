@@ -12,7 +12,7 @@ ASSETS = [
 {"symbol":"^CNXREALTY","name":"NIFTY Realty","market":"India","exchange":"NSE","category":"Index","sector":"Real Estate","currency":"INR"},
 {"symbol":"^CNXENERGY","name":"NIFTY Energy","market":"India","exchange":"NSE","category":"Index","sector":"Energy","currency":"INR"},
 {"symbol":"^CNXPSUBANK","name":"NIFTY PSU Bank","market":"India","exchange":"NSE","category":"Index","sector":"Banking","currency":"INR"},
-{"symbol":"^CNX500","name":"NIFTY 500","market":"India","exchange":"NSE","category":"Index","sector":"Broad market","currency":"INR"},
+{"symbol":"^CRSLDX","name":"NIFTY 500","market":"India","exchange":"NSE","category":"Index","sector":"Broad market","currency":"INR"},
 # India large, liquid companies
 {"symbol":"RELIANCE.NS","name":"Reliance Industries","market":"India","exchange":"NSE","category":"Stock","sector":"Energy & Retail","currency":"INR"},
 {"symbol":"TCS.NS","name":"Tata Consultancy Services","market":"India","exchange":"NSE","category":"Stock","sector":"Information Technology","currency":"INR"},
@@ -28,7 +28,8 @@ ASSETS = [
 {"symbol":"KOTAKBANK.NS","name":"Kotak Mahindra Bank","market":"India","exchange":"NSE","category":"Stock","sector":"Banking","currency":"INR"},
 {"symbol":"MARUTI.NS","name":"Maruti Suzuki","market":"India","exchange":"NSE","category":"Stock","sector":"Automobile","currency":"INR"},
 {"symbol":"SUNPHARMA.NS","name":"Sun Pharma","market":"India","exchange":"NSE","category":"Stock","sector":"Pharma","currency":"INR"},
-{"symbol":"TATAMOTORS.NS","name":"Tata Motors","market":"India","exchange":"NSE","category":"Stock","sector":"Automobile","currency":"INR"},
+{"symbol":"TMPV.NS","name":"Tata Motors Passenger Vehicles","market":"India","exchange":"NSE","category":"Stock","sector":"Automobile","currency":"INR"},
+{"symbol":"TMCV.NS","name":"Tata Motors","market":"India","exchange":"NSE","category":"Stock","sector":"Automobile","currency":"INR"},
 {"symbol":"TATASTEEL.NS","name":"Tata Steel","market":"India","exchange":"NSE","category":"Stock","sector":"Metals","currency":"INR"},
 {"symbol":"ADANIENT.NS","name":"Adani Enterprises","market":"India","exchange":"NSE","category":"Stock","sector":"Diversified","currency":"INR"},
 {"symbol":"BAJFINANCE.NS","name":"Bajaj Finance","market":"India","exchange":"NSE","category":"Stock","sector":"Financial Services","currency":"INR"},
