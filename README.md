@@ -25,7 +25,7 @@ The default adapter uses Yahoo Finance via yfinance: ^NSEI, ^INDIAVIX, ^GSPC, ^I
 Training writes artifacts/evaluation.json with fold dates, sample counts, accuracy, balanced accuracy, macro-F1, Brier score, log loss, abstention coverage, and interval diagnostics. No accuracy is claimed before a real run. Historical metrics do not guarantee future performance. Include costs and slippage before assessing a strategy.
 
 ## Automation
-GitHub Actions runs weekdays at 03:20 UTC (08:50 IST) and can be manually triggered. Scheduled jobs can be delayed; the prediction command checks local time and source freshness. The workflow uploads forecast/report artifacts and does not place trades.
+GitHub Actions runs weekdays at 03:00 UTC (08:30 IST; forecast cutoff 08:50) and can be manually triggered. Scheduled jobs can be delayed; the prediction command checks local time and source freshness. The workflow uploads forecast/report artifacts and does not place trades.
 
 ## Commands
 - collect [--start YYYY-MM-DD]
