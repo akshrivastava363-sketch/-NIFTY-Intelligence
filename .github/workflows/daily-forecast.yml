@@ -5,6 +5,7 @@ on:
     paths:
       - "nifty_intelligence/universe.py"
       - "nifty_intelligence/multi_asset.py"
+      - "tests/test_prediction_history.py"
   schedule:
     # Starts at 08:30 IST on weekdays. Each instrument uses its latest available completed daily bar.
     - cron: "0 3 * * 1-5"
@@ -68,5 +69,6 @@ jobs:
             predictions/
             artifacts/evaluation.json
             site/data/markets.json
+            site/data/prediction_history.json
           if-no-files-found: warn
           retention-days: 30
