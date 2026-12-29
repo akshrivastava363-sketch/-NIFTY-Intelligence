@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Check dashboard and Netlify function JavaScript syntax
-        run: node --check site/app.js && node --check netlify/functions/contribute.mjs && node --check netlify/functions/withdraw.mjs && node --check netlify/functions/experience.mjs && node --check netlify/functions/withdraw-experience.mjs
+      - name: Check dashboard and Cloudflare Worker JavaScript syntax
+        run: node --check site/app.js && node --check worker/index.js
       - run: python -m compileall -q global_learning nifty_intelligence
       - run: python -m pytest -q
