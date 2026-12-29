@@ -1,6 +1,6 @@
 # Market Intelligence
 
-Free educational market research covering a curated starter universe of Indian and international stocks and market indices. The dashboard is static on Netlify; Python data collection and modelling run in GitHub Actions.
+Free educational market research covering a curated starter universe of Indian and international stocks and market indices. The dashboard is served by Cloudflare Workers Static Assets; Python data collection and modelling run in GitHub Actions.
 
 ## Coverage
 
@@ -39,7 +39,7 @@ python -m nifty_intelligence.cli predict
 
 ## Dashboard deployment
 
-Netlify publishes the `site/` directory using `netlify.toml`. GitHub Actions generates `site/data/markets.json` alongside the original NIFTY forecast and evaluation files. Once GitHub continuous deployment is connected to the Netlify project, a successful data commit triggers a fresh static deployment.
+Cloudflare Workers publishes the `site/` directory using `wrangler.jsonc`; response headers are defined in `site/_headers`. GitHub Actions generates `site/data/markets.json` alongside the original NIFTY forecast and evaluation files. The Cloudflare staging workflow publishes relevant changes from the `cloudflare-migration` branch.
 
 ## Safety and interpretation
 
@@ -61,15 +61,15 @@ The global-learning work is being developed on the separate branch `global-learn
 ### Provisioning required before public intake works
 
 1. Provision a dedicated PostgreSQL database and apply `migrations/001_global_learning.sql`.
-2. Configure Netlify environment variables `DATABASE_URL` and `CONTRIBUTION_RATE_SECRET` (a long random secret). Do not expose either in browser code or Git.
+2. Configure a Cloudflare Hyperdrive binding named `HYPERDRIVE` for Neon and a Worker secret `CONTRIBUTION_RATE_SECRET` (a long random secret). Do not expose either in browser code or Git.
 3. Configure GitHub Actions secret `GLOBAL_LEARNING_DATABASE_URL` for supported-instrument synchronisation.
-4. Deploy the Netlify functions and verify intake, rate limiting and receipt-based withdrawal in a staging environment before production.
+4. Deploy the Cloudflare staging Worker and verify intake, rate limiting and receipt-based withdrawal in a staging environment before production.
 
 Until those steps are completed, the public contribution form is not operational. The database is not provisioned by these code changes, and no user contributions are being collected.
 
 ### Learning and privacy boundaries
 
-Anonymous contribution records do not contain personal identity fields. Netlify infrastructure may still process ordinary connection metadata; the endpoint uses a keyed, short-lived HMAC of the request IP for abuse throttling and does not persist the raw IP. A receipt UUID lets a contributor delete a submission from future use. Data already incorporated into a released aggregate model cannot necessarily be unlearned.
+Anonymous contribution records do not contain personal identity fields. Cloudflare infrastructure may still process ordinary connection metadata; the endpoint uses a keyed, short-lived HMAC of the request IP for abuse throttling and does not persist the raw IP. A receipt UUID lets a contributor delete a submission from future use. Data already incorporated into a released aggregate model cannot necessarily be unlearned.
 
 User forecasts are never treated as market truth. They may only become cohort features after minimum-cohort and quality checks, and they must be matched against separately verified market outcomes before any supervised-learning use. Model promotion is automatic only after the deterministic gate passes; failed candidates remain rejected and the incumbent remains active. Regional performance is evaluated independently.
 
@@ -83,7 +83,7 @@ Yahoo Finance via yfinance is a free convenience source, not an exchange-authori
 
 ### Remaining owner and engineering gates
 
-- Provision Neon, apply the migration, and configure preview-only secrets using `global_learning/NEON_SETUP.md`.
+- Provision Neon, apply the migrations, configure Cloudflare Hyperdrive and Worker secrets using `global_learning/CLOUDFLARE_SETUP.md`.
 - Run staging integration tests for contribution, withdrawal, rate limiting, instrument sync, retention and outcome verification.
 - Select and approve a licensed or otherwise suitably authoritative cross-market outcome source.
 - Build the trusted global/regional training and sealed-test evaluation runner, including model artifact storage, reproducibility, audit logging and rollback.
