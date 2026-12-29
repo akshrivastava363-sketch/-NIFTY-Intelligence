@@ -1,6 +1,10 @@
 name: Multi-market daily research
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - "nifty_intelligence/universe.py"
+      - "nifty_intelligence/multi_asset.py"
   schedule:
     # Starts at 08:30 IST on weekdays. Each instrument uses its latest available completed daily bar.
     - cron: "0 3 * * 1-5"
