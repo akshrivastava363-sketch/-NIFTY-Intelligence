@@ -31,8 +31,8 @@ def create_forecast(frames,cfg,force=False):
     for i,c in enumerate(artifact["model"].classes_): probs[c]=float(raw[i])
     best=max(probs,key=probs.get); confidence=probs[best]
     decision=best if confidence>=float(artifact["threshold"]) and best!="FLAT" else "ABSTAIN"
-    expected=(probs["UP"]-probs["DOWN"])*.0035
-    point=base*(1+expected); err=float(artifact["interval_error"])
+    expected_return=float(artifact["regressor"].predict(X)[0])
+    point=base*(1+expected_return); err=base*float(artifact["interval_return"])
     payload={"forecast_date":X.index[0].date().isoformat(),"generated_at":now.isoformat(),
       "cutoff":cfg["data"]["cutoff"],"timezone":cfg["data"]["timezone"],"decision":decision,
       "reason":"confidence_threshold_met" if decision!="ABSTAIN" else
@@ -43,7 +43,7 @@ def create_forecast(frames,cfg,force=False):
         "lower":max(0.0,point-err),"upper":point+err,"half_width_points":err},
       "source_data":{"latest_nifty_bar":str(latest),"latest_completed_session":str(source.date()),
         "feature_snapshot":X.iloc[0].to_dict()},
-      "model":{"name":artifact["model_name"],"trained_through":artifact["trained_through"]},
+      "model":{"classifier":artifact["model_name"],"regressor":artifact["regression_model"],"trained_through":artifact["trained_through"]},
       "disclaimer":"Probabilistic research output, not investment advice or a guaranteed signal."}
     saved=save_prediction(cfg,payload); payload["saved_to"]=str(saved)
     return payload
