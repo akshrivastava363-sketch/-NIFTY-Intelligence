@@ -85,10 +85,6 @@ def train_and_save(X,y,close,base,cfg):
     except TypeError:
         calibrated=CalibratedClassifierCV(base_estimator=estimator,method="sigmoid",cv=TimeSeriesSplit(n_splits=4))
     calibrated.fit(X,y)
-    errors=[]
-    for r in chosen.itertuples():
-        expected=(float(r.p_up)-float(r.p_down))*.0035
-        errors.append(abs(float(r.actual_close)-float(r.base_close)*(1+expected)))
     # A separate regression model estimates the daily close-to-close return.
     # It is selected on chronological out-of-fold MAE, never on in-sample fit.
     return_target=(close/base-1.0).astype(float)
