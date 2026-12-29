@@ -75,5 +75,4 @@ ASSETS = [
 {"symbol":"9984.T","name":"SoftBank Group","market":"Japan","exchange":"Tokyo","category":"Stock","sector":"Technology","currency":"JPY"},
 {"symbol":"0700.HK","name":"Tencent","market":"Hong Kong","exchange":"HKEX","category":"Stock","sector":"Technology","currency":"HKD"},
 {"symbol":"BABA","name":"Alibaba ADR","market":"China","exchange":"NYSE","category":"Stock","sector":"Consumer & Cloud","currency":"USD"},
-{"symbol":"RELIANCE.NS","name":"Reliance Industries","market":"India","exchange":"NSE","category":"Stock","sector":"Energy & Retail","currency":"INR"},
 ]
