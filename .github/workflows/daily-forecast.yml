@@ -1,8 +1,8 @@
-name: NIFTY pre-market forecast
+name: Multi-market daily research
 on:
   workflow_dispatch:
   schedule:
-    # Starts at 08:30 IST; prediction cutoff is 08:50 IST.
+    # Starts at 08:30 IST on weekdays. Each instrument uses its latest available completed daily bar.
     - cron: "0 3 * * 1-5"
 permissions:
   contents: write
@@ -17,39 +17,44 @@ jobs:
           python-version: "3.11"
           cache: pip
       - run: pip install -r requirements.txt
-      - name: Download market history
+      - name: Download NIFTY benchmark history
         run: python -m nifty_intelligence.cli collect
-      - name: Train and validate
+      - name: Train NIFTY benchmark model
         run: python -m nifty_intelligence.cli train
-      - name: Generate pre-market forecast
+      - name: Generate NIFTY pre-market forecast
         run: python -m nifty_intelligence.cli predict
-      - name: Generate India and global stock and index forecasts\n        run: python -m nifty_intelligence.cli markets\n      - name: Publish latest dashboard data
+      - name: Generate India and global stock and index forecasts
+        run: python -m nifty_intelligence.cli markets
+      - name: Publish dashboard data
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p site/data
           latest_forecast="$(find predictions -maxdepth 1 -type f -name '*.json' ! -name 'outcomes.csv' | sort | tail -n 1)"
           test -n "$latest_forecast"
+          test -s site/data/markets.json
           cp "$latest_forecast" site/data/latest.json
-          cp artifacts/evaluation.json site/data/evaluation.json\n          test -s site/data/markets.json
+          cp artifacts/evaluation.json site/data/evaluation.json
           python -m json.tool site/data/latest.json >/dev/null
           python -m json.tool site/data/evaluation.json >/dev/null
+          python -m json.tool site/data/markets.json >/dev/null
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/data/latest.json site/data/evaluation.json
+          git add site/data/latest.json site/data/evaluation.json site/data/markets.json
           if ! git diff --cached --quiet; then
-            git commit -m "Publish NIFTY forecast dashboard data"
+            git commit -m "Publish daily multi-market research data"
             git push
           else
             echo "Dashboard data unchanged; no commit needed."
           fi
-      - name: Upload forecast and evaluation
+      - name: Upload forecasts and evaluation
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: nifty-intelligence-forecast
+          name: market-intelligence-daily-data
           path: |
             predictions/
             artifacts/evaluation.json
+            site/data/markets.json
           if-no-files-found: warn
           retention-days: 30
