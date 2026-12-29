@@ -37,7 +37,7 @@ def make_features(frame):
     x["range_pct"]=(high-low)/prev
     x["gap_pct"]=op/prev-1
     x["close_location"]=(close-low)/(high-low).replace(0,np.nan)
-    x["volume_change"]=vol.pct_change().replace([np.inf,-np.inf],np.nan)
+    x["volume_change"]=vol.pct_change().replace([np.inf,-np.inf],np.nan).fillna(0.0)
     x["weekday"]=x.index.dayofweek
     x["month"]=x.index.month
     return x.replace([np.inf,-np.inf],np.nan)
