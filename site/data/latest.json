@@ -1,0 +1,55 @@
+{
+  "forecast_date": "2026-12-30",
+  "generated_at": "2026-12-29T17:46:00.309311+05:30",
+  "cutoff": "08:50",
+  "timezone": "Asia/Kolkata",
+  "decision": "ABSTAIN",
+  "reason": "confidence_below_threshold",
+  "probabilities": {
+    "DOWN": 0.41684387335781126,
+    "FLAT": 0.1197952858712191,
+    "UP": 0.46336084077096973
+  },
+  "confidence": 0.46336084077096973,
+  "required_confidence": 0.5501732193422073,
+  "reference_nifty_close": 25274.849609375,
+  "predicted_close_median": 25284.106292091466,
+  "prediction_interval": {
+    "level": 0.8,
+    "lower": 25032.214261057394,
+    "upper": 25535.99832312554,
+    "half_width_points": 251.89203103407394
+  },
+  "source_data": {
+    "latest_nifty_bar": "2026-12-29",
+    "latest_completed_session": "2026-12-29",
+    "feature_snapshot": {
+      "nifty_ret_1": -0.004560764670004547,
+      "nifty_ret_2": -0.00021956856553817516,
+      "nifty_ret_5": -0.01125479121144779,
+      "nifty_ret_10": -0.025322499301043133,
+      "nifty_range_pct": 0.011309219460011309,
+      "nifty_gap_pct": 0.000419461119000486,
+      "nifty_close_location": 0.4633451231125017,
+      "nifty_volatility_5": 0.005641844780353516,
+      "nifty_volatility_20": 0.005757355030364458,
+      "nifty_volume_change": -1.0,
+      "vix_level": 13.09749984741211,
+      "vix_change_1": 0.011389964503431438,
+      "vix_change_5": -0.038362705032102484,
+      "sp500_ret": -0.0016094836924291922,
+      "nasdaq_ret": -0.0038320941334405445,
+      "dow_ret": -0.0011323214630489797,
+      "crude_ret": 0.0015020997308654582,
+      "usdinr_ret": 0.00789967167153982,
+      "weekday": 2.0,
+      "month": 12.0
+    }
+  },
+  "model": {
+    "classifier": "random_forest",
+    "regressor": "random_forest_regressor",
+    "trained_through": "2026-12-29"
+  },
+  "disclaimer": "Probabilistic research output, not investment advice or a guaranteed signal."
+}

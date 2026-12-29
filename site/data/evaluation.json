@@ -1,0 +1,83 @@
+{
+  "selected_model": "random_forest",
+  "models": {
+    "logistic_regression": {
+      "metrics": {
+        "accuracy": 0.50518341307815,
+        "balanced_accuracy": 0.3641376544602351,
+        "macro_f1": 0.32637930175604407,
+        "brier": 0.5849398668831769,
+        "log_loss": 0.9598888366988636,
+        "samples": 2508
+      },
+      "first_oof_date": "2016-10-27",
+      "last_oof_date": "2026-12-29"
+    },
+    "random_forest": {
+      "metrics": {
+        "accuracy": 0.5390749601275917,
+        "balanced_accuracy": 0.39535526807616567,
+        "macro_f1": 0.36799577665983474,
+        "brier": 0.5756355806373152,
+        "log_loss": 0.9484502271903895,
+        "samples": 2508
+      },
+      "first_oof_date": "2016-10-27",
+      "last_oof_date": "2026-12-29"
+    },
+    "extra_trees": {
+      "metrics": {
+        "accuracy": 0.5358851674641149,
+        "balanced_accuracy": 0.3912711100649389,
+        "macro_f1": 0.36184816472362674,
+        "brier": 0.5750042857709662,
+        "log_loss": 0.9460544222001442,
+        "samples": 2508
+      },
+      "first_oof_date": "2016-10-27",
+      "last_oof_date": "2026-12-29"
+    },
+    "hist_gradient_boosting": {
+      "metrics": {
+        "accuracy": 0.5175438596491229,
+        "balanced_accuracy": 0.37547554518101506,
+        "macro_f1": 0.3425997122673404,
+        "brier": 0.5837440272536957,
+        "log_loss": 0.9588118123121542,
+        "samples": 2508
+      },
+      "first_oof_date": "2016-10-27",
+      "last_oof_date": "2026-12-29"
+    }
+  },
+  "abstention": {
+    "threshold": 0.5501732193422073,
+    "coverage": 0.284688995215311,
+    "selective_accuracy": 0.5994397759103641
+  },
+  "regression": {
+    "selected_model": "random_forest_regressor",
+    "walk_forward_mae_return": 0.0066883309155329465,
+    "walk_forward_mae_points_approx": 169.82107197310586
+  },
+  "price_interval": {
+    "coverage_target": 0.8,
+    "absolute_return_error_quantile": 0.009966113940422483,
+    "method": "out-of-fold empirical absolute return errors"
+  },
+  "training": {
+    "rows": 2930,
+    "start": "2015-02-03",
+    "end": "2026-12-29",
+    "class_counts": {
+      "UP": 1397,
+      "DOWN": 1197,
+      "FLAT": 336
+    }
+  },
+  "limitations": [
+    "Yahoo Finance is not a guaranteed point-in-time feed.",
+    "Daily history cannot reconstruct all historical pre-market information sets.",
+    "Historical validation is not a guarantee of future performance."
+  ]
+}
