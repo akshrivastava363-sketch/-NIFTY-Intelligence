@@ -16,3 +16,7 @@
   for = "/data/*"
   [headers.values]
     Cache-Control = "public, max-age=60, must-revalidate"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"

@@ -6,8 +6,10 @@ on:
       - "nifty_intelligence/universe.py"
       - "nifty_intelligence/multi_asset.py"
       - "tests/test_prediction_history.py"
+      - "nifty_intelligence/historical_data.py"
+      - "requirements.txt"
+      - ".github/workflows/daily-forecast.yml"
   schedule:
-    # Starts at 08:30 IST on weekdays. Each instrument uses its latest available completed daily bar.
     - cron: "0 3 * * 1-5"
 permissions:
   contents: write
@@ -24,12 +26,27 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Test forecasting and prediction-history logic
         run: pytest -q
+      - name: Synchronise supported instruments to global-learning database
+        env:
+          GLOBAL_LEARNING_DATABASE_URL: ${{ secrets.GLOBAL_LEARNING_DATABASE_URL }}
+        run: python -m global_learning.sync_universe
+      - name: Purge expired global-learning records
+        env:
+          GLOBAL_LEARNING_DATABASE_URL: ${{ secrets.GLOBAL_LEARNING_DATABASE_URL }}
+        run: python -m global_learning.retention
+      - name: Verify eligible community forecasts against completed market closes
+        env:
+          GLOBAL_LEARNING_DATABASE_URL: ${{ secrets.GLOBAL_LEARNING_DATABASE_URL }}
+        run: python -m global_learning.verify_outcomes
+      - name: Build privacy-preserving performance and experience report
+        env:
+          GLOBAL_LEARNING_DATABASE_URL: ${{ secrets.GLOBAL_LEARNING_DATABASE_URL }}
+        run: python -m global_learning.performance_report
       - name: Download NIFTY benchmark history
         run: python -m nifty_intelligence.cli collect
       - name: Train NIFTY benchmark model
         run: python -m nifty_intelligence.cli train
       - name: Generate NIFTY pre-market forecast
-        # Scheduled runs respect the pre-market cutoff; manual runs may be started later.
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             python -m nifty_intelligence.cli predict --force
@@ -38,6 +55,8 @@ jobs:
           fi
       - name: Generate India and global stock and index forecasts
         run: python -m nifty_intelligence.cli markets
+      - name: Publish five-year prices and per-instrument news
+        run: python -m nifty_intelligence.historical_data
       - name: Publish dashboard data
         shell: bash
         run: |
@@ -51,16 +70,18 @@ jobs:
           python -m json.tool site/data/latest.json >/dev/null
           python -m json.tool site/data/evaluation.json >/dev/null
           python -m json.tool site/data/markets.json >/dev/null
+          if [ -f site/data/learning_report.json ]; then python -m json.tool site/data/learning_report.json >/dev/null; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/data/latest.json site/data/evaluation.json site/data/markets.json site/data/prediction_history.json
+          git add site/data/latest.json site/data/evaluation.json site/data/markets.json site/data/prediction_history.json site/data/history_manifest.json site/data/history/ site/data/news/
+          if [ -f site/data/learning_report.json ]; then git add site/data/learning_report.json; fi
           if ! git diff --cached --quiet; then
             git commit -m "Publish daily multi-market research data"
             git push
           else
             echo "Dashboard data unchanged; no commit needed."
           fi
-      - name: Upload forecasts and evaluation
+      - name: Upload forecasts, evaluation and learning report
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -70,5 +91,9 @@ jobs:
             artifacts/evaluation.json
             site/data/markets.json
             site/data/prediction_history.json
+            site/data/history_manifest.json
+            site/data/history/
+            site/data/news/
+            site/data/learning_report.json
           if-no-files-found: warn
           retention-days: 30

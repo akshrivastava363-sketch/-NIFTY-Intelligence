@@ -1,0 +1,7 @@
+{
+  "name": "market-intelligence-global-learning",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "dependencies": { "pg": "^8.13.1" }
+}
