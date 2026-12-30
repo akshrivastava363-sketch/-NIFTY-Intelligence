@@ -1,23 +1,40 @@
 # Neon PostgreSQL setup for worldwide learning
 
-This project uses a dedicated Neon PostgreSQL project, isolated from production forecasting data.
+Neon is the PostgreSQL provider. Cloudflare Workers use Hyperdrive for pooled runtime connections; GitHub Actions uses a direct staging connection for scheduled maintenance.
 
-## Architecture and migrations
+## Staging database status
 
-- Apply migrations in order: `migrations/001_global_learning.sql`, then `migrations/002_experience_feedback.sql`.
-- Cloudflare Workers use Neon through a Hyperdrive binding named `HYPERDRIVE`.
-- `CONTRIBUTION_RATE_SECRET` is a separate Cloudflare Worker secret (at least 32 random bytes) used for short-lived keyed abuse throttling.
-- GitHub Actions uses `GLOBAL_LEARNING_DATABASE_URL` for instrument sync, retention, outcome verification and aggregate reporting.
-- Do not put credentials, connection strings, API keys or passwords in Git, browser JavaScript, issue comments or PR descriptions.
+The dedicated Neon project has a `staging` branch. Both repository migrations have been applied and the expected seven tables verified.
 
-## Provisioning (owner action required)
+Two least-privilege roles have been created on staging:
+- `nifty_worker`: used by Cloudflare Worker API routes.
+- `nifty_maintenance`: used by GitHub Actions instrument sync, retention, outcome verification and aggregate reporting.
 
-1. Create a dedicated Neon project and database. Enable pooled connections and TLS.
-2. Create a migration-owner role and a least-privilege application/maintenance role. Do not use the owner role in runtime services.
-3. Apply both SQL migrations in order using the migration-owner role.
-4. Create a Cloudflare Hyperdrive configuration for Neon and bind it as `HYPERDRIVE` to the staging Worker. Add `CONTRIBUTION_RATE_SECRET` as a Worker secret on the staging Worker.
-5. Add `GLOBAL_LEARNING_DATABASE_URL` as a GitHub Actions repository secret, scoped to the dedicated staging database.
-6. Run preview-only integration tests: contribution insert/validation/withdrawal, experience insert/withdrawal, rate limits, retention, instrument sync, and outcome verification. Do not use production credentials for tests.
+Neither service should use the database owner role. Production branch remains separate and unchanged.
+
+## Connection guidance
+
+- **Cloudflare Hyperdrive:** use the Neon direct/unpooled staging endpoint. Hyperdrive provides its own connection pooling; do not add Neon's `-pooler` suffix.
+- **GitHub scheduled maintenance:** use the direct/unpooled connection string for role `nifty_maintenance` as `GLOBAL_LEARNING_DATABASE_URL`.
+- TLS must be required.
+- Never commit or paste passwords or connection strings into source code, PR comments or chat.
+
+## Migrations
+
+The staging branch has these migrations applied in order:
+1. `migrations/001_global_learning.sql`
+2. `migrations/002_experience_feedback.sql`
+
+Any future schema changes must be reviewed, tested on staging, and committed as migrations before production application.
+
+## Remaining setup
+
+1. Create the Cloudflare Hyperdrive configuration using the `nifty_worker` staging role and bind it as `HYPERDRIVE`.
+2. Add the Worker secret `CONTRIBUTION_RATE_SECRET`.
+3. Add GitHub Actions secrets `CLOUDFLARE_API_TOKEN` and `GLOBAL_LEARNING_DATABASE_URL`, plus variable `CLOUDFLARE_ACCOUNT_ID`.
+4. Run staging deployment and DB-backed tests for all four Worker API routes and scheduled maintenance commands.
+
+See [CLOUDFLARE_SETUP.md](CLOUDFLARE_SETUP.md) for the exact dashboard steps.
 
 ## Privacy and learning boundaries
 
@@ -33,7 +50,3 @@ This project uses a dedicated Neon PostgreSQL project, isolated from production 
 ## Data-source limitation
 
 The current community outcome verifier uses Yahoo Finance via yfinance, a free, unofficial convenience source. It is explicitly labelled and excluded from publishable verified-performance reports. It must not be treated as authoritative market ground truth for model promotion. A licensed or exchange-authoritative feed and a point-in-time data policy are required for that stage.
-
-## Current readiness
-
-No Neon database or secrets have been provisioned by repository changes. The public endpoints must remain disabled until migrations, permissions and preview integration tests are complete. No production deploy or merge is authorised by this setup guide.
