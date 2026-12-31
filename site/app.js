@@ -35,7 +35,7 @@ function buildMarkets(){
    }
    updateMarketSummary();buildMarkets();render();
   });
-  label.append(input,document.createTextNode(isAll?"Select all markets":marketLabel(market)));host.append(label);
+  if(isAll){const text=document.createElement("span");text.className="market-name";text.textContent="Select all markets";label.append(input,text);}else{const flag=document.createElement("span");flag.className="market-flag";flag.setAttribute("aria-hidden","true");flag.textContent=marketFlags[market]||"🌐";const name=document.createElement("span");name.className="market-name";name.textContent=market;label.append(input,flag,name);}host.append(label);
  };
  addChoice("",true);markets.forEach(m=>addChoice(m));updateMarketSummary();
 }
