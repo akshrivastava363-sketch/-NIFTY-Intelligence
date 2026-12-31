@@ -38,3 +38,17 @@ jobs:
           accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           wranglerVersion: "4"
           command: deploy
+      - name: Smoke-test deployed Neon connection
+        run: |
+          today="$(date -u +%F)"
+          response="$(curl --silent --show-error --fail-with-body \
+            -X POST "https://nifty-intelligence-staging.akshrivastava363.workers.dev/api/experience" \
+            -H "content-type: application/json" \
+            --data "{\"symbol\":\"ZZZ_NOT_SUPPORTED\",\"forecast_date\":\"$today\",\"usefulness\":3,\"followed_forecast\":false,\"execution_quality\":\"not_applicable\",\"self_reported_result\":\"not_shared\",\"slippage_band\":\"not_shared\",\"consent\":true}" \
+            --write-out "\nHTTP_STATUS:%{http_code}")"
+          printf '%s\n' "$response"
+          echo "$response" | grep -q '"Instrument is not in the supported universe."' || {
+            echo "Expected database-backed validation response was not received."
+            exit 1
+          }
+          echo "$response" | grep -q 'HTTP_STATUS:400' || exit 1
