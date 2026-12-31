@@ -1,0 +1,54 @@
+name: Cloudflare staging deployment
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - cloudflare-migration
+    paths:
+      - "site/**"
+      - "worker/**"
+      - "wrangler.jsonc"
+      - "package.json"
+      - ".github/workflows/cloudflare-deploy.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-staging
+  cancel-in-progress: true
+
+jobs:
+  deploy-staging:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install Worker dependencies
+        run: npm install --no-save
+      - name: Check Worker and dashboard JavaScript
+        run: node --check worker/index.js && node --check site/app.js
+      - name: Deploy staging Worker and static assets
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4"
+          command: deploy
+      - name: Smoke-test deployed Neon connection
+        run: |
+          today="$(date -u +%F)"
+          response="$(curl --silent --show-error \
+            -X POST "https://nifty-intelligence-staging.akshrivastava363.workers.dev/api/experience" \
+            -H "content-type: application/json" \
+            --data "{\"symbol\":\"ZZZ_NOT_SUPPORTED\",\"forecast_date\":\"$today\",\"usefulness\":3,\"followed_forecast\":false,\"execution_quality\":\"not_applicable\",\"self_reported_result\":\"not_shared\",\"slippage_band\":\"not_shared\",\"consent\":true}" \
+            --write-out "\nHTTP_STATUS:%{http_code}")"
+          printf '%s\n' "$response"
+          echo "$response" | grep -q '"Instrument is not in the supported universe."' || {
+            echo "Expected database-backed validation response was not received."
+            exit 1
+          }
+          echo "$response" | grep -q 'HTTP_STATUS:400' || exit 1
